@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>İzmir Doğalgaz Fatura, Kota Koçu & Ekonomik Analiz Sistemi (v12)</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#cbd5e1;--primary:#1d4ed8;--primary-dark:#1e3a8a;--yellow:#fefce8;--yellow-border:#eab308;--green:#15803d;--green-light:#f0fdf4;--red:#b91c1c;--red-light:#fef2f2;--orange:#c2410c;--orange-light:#fff7ed}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;padding:0;width:100%;background:var(--bg);color:var(--text);font-size:12px;overflow-x:hidden}
+.container{width:100%;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.header{width:100%;background:linear-gradient(90deg,#0f172a 0%,#1e3a8a 100%);color:#fff;padding:10px 16px;border-radius:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.header h1{margin:0;font-size:15px}
+.header p{margin:2px 0 0;font-size:11px;color:#cbd5e1}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{border:1px solid var(--border);background:#fff;color:#1e293b;padding:6px 10px;border-radius:5px;font-weight:600;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+button:hover{background:#f8fafc;border-color:#94a3b8}
+button.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+button.btn-success{background:var(--green);color:#fff;border-color:var(--green);font-size:12px;padding:9px 14px}
+button.btn-backup{background:#0369a1;color:#fff;border-color:#0369a1;font-size:12px;padding:9px 14px}
+button.btn-danger{background:var(--red-light);color:var(--red);border-color:#fecaca}
+button.btn-warning{background:var(--orange-light);color:var(--orange);border-color:#fed7aa}
+.backup-bar{width:100%;background:#1e293b;color:#e2e8f0;padding:8px 14px;border-radius:7px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border:1px solid #334155}
+.backup-slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.slot-badge{background:#334155;padding:4px 8px;border-radius:5px;font-size:11px;display:flex;align-items:center;gap:5px;border:1px solid #475569}
+.slot-badge.active{background:#064e3b;border-color:#10b981;color:#a7f3d0}
+.slot-badge.locked{background:#7c2d12;border-color:#f97316;color:#fed7aa}
+.slot-remove{color:#fca5a5;cursor:pointer;font-weight:700;margin-left:3px}
+.split-wrapper{width:100%;display:flex;align-items:stretch}
+.split-pane{min-width:220px;display:flex;flex-direction:column}
+.resizer{width:12px;cursor:col-resize;display:flex;align-items:center;justify-content:center;user-select:none;flex-shrink:0;touch-action:none}
+.resizer::after{content:"";width:4px;height:52px;background:#94a3b8;border-radius:3px}
+.resizer:hover::after,.resizer.dragging::after{background:var(--primary);height:84px}
+@media(max-width:1024px){.split-wrapper{flex-direction:column;gap:10px}.split-pane{width:100%!important}.resizer{display:none}}
+.card{width:100%;height:100%;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.card-header{background:#eff6ff;padding:8px 12px;border-bottom:1px solid #bfdbfe;font-weight:700;font-size:12px;color:var(--primary-dark);display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}
+.card-body{padding:12px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.form-group{display:flex;flex-direction:column;gap:3px;min-width:0}
+.form-group.full{grid-column:1/-1}
+label{font-size:10.5px;font-weight:700;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input,select{padding:5px 8px;border:1px solid var(--border);border-radius:5px;font-size:12px;font-weight:600;color:var(--text);width:100%;min-width:0}
+.yellow-input{background:var(--yellow);border-color:var(--yellow-border)}
+.lock-input{background:#ecfdf5;border-color:#10b981;color:#065f46}
+.coach-box{margin-top:10px;background:#f0f7ff;border:1px solid #93c5fd;border-radius:7px;padding:10px}
+.coach-title{font-weight:800;color:var(--primary);font-size:11px;margin-bottom:8px;display:flex;justify-content:space-between}
+.coach-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.stat-mini{background:#fff;padding:6px 8px;border-radius:5px;border:1px solid #dbeafe}
+.stat-mini span{display:block;font-size:10px;color:var(--muted)}
+.stat-mini strong{font-size:12px;color:var(--primary)}
+.coach-advice{margin-top:8px;padding:7px 10px;border-radius:5px;font-size:11px;font-weight:600;background:var(--green-light);border:1px solid #bbf7d0;color:var(--green)}
+.coach-advice.warn{background:var(--orange-light);border-color:#fed7aa;color:var(--orange)}
+.coach-advice.danger{background:var(--red-light);border-color:#fecaca;color:var(--red)}
+.result-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.result-table td{padding:5px 6px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+.result-table td:last-child{text-align:right;font-weight:700}
+.result-section{background:#f8fafc;font-weight:700;color:var(--primary);font-size:10.5px;text-align:right}
+.total-row td{background:#eff6ff;font-size:12.5px;color:var(--primary-dark);border-top:1.5px solid #93c5fd;border-bottom:1.5px solid #93c5fd}
+.locked-row td{background:#ecfdf5;color:#065f46;border-top:1.5px solid #34d399;border-bottom:1.5px solid #34d399}
+.hint-note{margin-top:8px;font-size:10.5px;color:var(--muted);line-height:1.4;background:#f8fafc;padding:6px 8px;border-radius:5px;border:1px solid #e2e8f0}
+.tarife-table{width:100%;border-collapse:collapse;font-size:11px}
+.tarife-table th{background:#f1f5f9;padding:5px;text-align:right;border-bottom:1px solid var(--border);color:#334155;font-size:10.5px;white-space:nowrap}
+.tarife-table th:first-child{text-align:left}
+.tarife-table td{padding:3px 4px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+.tarife-table input{padding:3px 5px;font-size:11px;text-align:right;border-radius:4px;width:100%}
+.summary-strip{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:10px}
+.sum-card{background:#f8fafc;border:1px solid var(--border);padding:8px 10px;border-radius:6px}
+.sum-card span{font-size:10px;color:var(--muted);display:block}
+.sum-card strong{font-size:13px;color:#0f172a}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:flex-end}
+.filters .form-group{min-width:120px}
+
+table.archive{width:100%;border-collapse:collapse;font-size:11.5px}
+table.archive th{background:#1e3a8a;color:#fff;padding:7px 8px;text-align:left;white-space:nowrap;font-size:11px}
+table.archive td{padding:6px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+.badge{padding:2px 7px;border-radius:99px;font-size:10.5px;font-weight:700}
+.b-k1{background:#dcfce7;color:#166534}.b-k2{background:#fee2e2;color:#991b1b}.b-mix{background:#fef3c7;color:#92400e}
+#toast{position:fixed;bottom:18px;right:18px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:7px;font-weight:600;font-size:12px;display:none;z-index:9999}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:16px;backdrop-filter:blur(2px)}
+.modal-box{background:#fff;width:100%;max-width:860px;max-height:88vh;border-radius:10px;border:1px solid #cbd5e1;box-shadow:0 20px 45px rgba(0,0,0,0.35);display:flex;flex-direction:column;overflow:hidden}
+.modal-header{background:linear-gradient(90deg,#0f172a 0%,#1e3a8a 100%);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{margin:0;font-size:14px}
+.modal-body{padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;line-height:1.55;font-size:12px;color:#1e293b}
+.guide-sec{background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #1d4ed8;border-radius:6px;padding:10px 14px}
+.guide-sec h3{margin:0 0 6px;font-size:12.5px;color:#1e3a8a}
+.guide-sec ul{margin:0;padding-left:18px}
+.guide-sec li{margin-bottom:4px}
+.guide-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-weight:700;font-size:11px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+
+.table-wrap{overflow:auto;width:100%;height:340px;min-height:140px;border:1px solid #e2e8f0;border-radius:6px 6px 0 0}
+table.archive th{position:sticky;top:0;z-index:5}
+.v-resizer{height:12px;background:#f1f5f9;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;cursor:row-resize;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none}
+.v-resizer::after{content:"";width:56px;height:4px;background:#94a3b8;border-radius:3px}
+.v-resizer:hover::after,.v-resizer.dragging::after{background:#1d4ed8;width:90px}
+</style>
+
+
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>DOĞALGAZ FATURA, KOTA KOÇU & EKONOMİK ANALİZ SİSTEMİ (TÜM İLLER)</h1>
+      <p>Tüm İllerle Uyumlu • Sağdaki Tablodan İlinizin Aylık Kotalarını Girin • Verileriniz Yalnızca Kendi Cihazınızda Saklanır</p>
+    </div>
+    <div class="toolbar">
+      <button style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.3);color:#f8fafc;" onclick="kilavuzAc()">? Kullanım</button>
+      <button class="btn-success" style="padding:6px 12px;font-size:11px;" onclick="sadeceYedekle()">💾 Yedekle</button>
+      <button id="btnToggleBackup" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.3);color:#f8fafc;" onclick="toggleBackupDrawer()">⚙️ Yedek Klasörleri ▾</button>
+      <button style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.3);color:#f8fafc;" onclick="exportManualJSON()">💾 Dosya Kaydet (.json)</button>
+      <button style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.3);color:#f8fafc;" onclick="exportEmbeddedHTML()" title="Tüm verileri içine gömerek iPhone için tek dosya oluşturur">📱 Ceplik HTML</button>
+      <label for="importFile" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);color:#f8fafc;padding:6px 10px;border-radius:5px;font-weight:600;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">📂 Dosya Aç (.json)</label>
+      <input type="file" id="importFile" style="position:fixed;left:-9999px;opacity:0;" onchange="importJSON(event)" />
+    </div>
+  </div>
+  <div class="backup-bar" id="backupDrawer" style="display:none;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+      <button class="btn-primary" onclick="addBackupFolder()">📁 Yedek Klasörü Ekle (Maks. 5)</button>
+      <button class="btn-warning" id="btnReauth" style="display:none;" onclick="reauthorizeFolders()">🔓 İzinleri Yenile</button>
+      <div class="backup-slots" id="backupSlots"><span style="font-size:11px;color:#94a3b8;">Otomatik yedek klasörü seçilmedi.</span></div>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;">Hedef Dosya: <strong>dogalgaz_arsiv_yedek.json</strong></div>
+  </div>
+  <div class="split-wrapper" id="splitWrapper">
+    <div class="split-pane" id="pane1" style="width:33%;">
+      <div class="card">
+        <div class="card-header" id="pane1Header"><span id="pane1Title">1. SAYAÇ & FATURA GİRİŞİ (SARI ALANLAR)</span><span id="ozetDurumBadge" class="badge b-k1">Kademe-1</span></div>
+        <div class="card-body">
+          <div>
+            <div class="form-grid">
+              <div class="form-group"><label>1. Son Fatura Bitiş Tarihi (İlk Okuma)</label><input type="date" id="ilkTarih" class="yellow-input" /></div>
+              <div class="form-group"><label style="display:flex;justify-content:space-between;align-items:center;"><span>2. Bugünkü Okuma Tarihi</span><button type="button" style="padding:1px 6px;font-size:9.5px;background:#e0f2fe;border-color:#7dd3fc;color:#0369a1;" onclick="bugunuYaz()">Bugün</button></label><input type="date" id="sonTarih" class="yellow-input" /></div>
+              <div class="form-group"><label>1. Son Faturadaki Endeks (m³)</label><input type="number" step="0.001" id="ilkEndeks" class="yellow-input" /></div>
+              <div class="form-group"><label>2. Bugünkü Sayaç Endeksi (m³)</label><input type="number" step="0.001" id="sonEndeks" class="yellow-input" /></div>
+              <div class="form-group"><label>Düzeltme Katsayısı (1.01618)</label><input type="number" step="0.00001" id="katsayi" class="yellow-input" value="1.01618" /></div>
+              <div class="form-group"><label>Üst Isıl Değer (9530)</label><input type="number" step="0.0001" id="isilDeger" class="yellow-input" value="9530" /></div>
+              <div class="form-group"><label>Dönem Ort. Dolar Kuru (TL/$)</label><input type="number" step="0.0001" id="dolarKuru" class="yellow-input" value="35.1000" /></div>
+              <div class="form-group"><label>🔒 Gerçek Fatura Tutarı (TL - Kesin)</label><input type="number" step="0.01" id="gercekFaturaTl" class="lock-input" placeholder="Boşsa otomatik hesaplar" /></div>
+              <div class="form-group full" style="display:grid;grid-template-columns:2fr 1fr;gap:8px 10px;">
+  <div class="form-group"><label>Dönem Notu / Gözlem</label><input type="text" id="donemNotu" class="yellow-input" placeholder="Örn: Kombi 52°C, Aralık dönemi..." /></div>
+  <div class="form-group"><label>Kullanılan (m³)</label><input type="number" step="0.001" id="kullanilanM3Input" class="yellow-input" placeholder="Otomatik / Elle" /></div>
+</div>
+            </div>
+            <div class="coach-box">
+              <div class="coach-title"><span>🎯 KOTA KOÇU & KALAN GÜN PLANLAYICI</span><span>Gerçek Tavan Sınır (196 m³)</span></div>
+              <div class="form-grid">
+                <div class="form-group"><label>3. Gelecek Fatura Kesim Tarihi</label><input type="date" id="hedefKesimTarihi" /></div>
+                <div class="form-group"><label>Hedef Dönem Kotası (m³ - Elle Girilebilir)</label><input type="number" step="0.1" id="hedefKotaManuelM3" class="yellow-input" value="196" /></div>
+              </div>
+              <div class="coach-stats">
+                <div class="stat-mini"><span>Bugüne Kadar Ort. Tüketim</span><strong id="coachOrt">- m³/gün</strong></div>
+                <div class="stat-mini"><span>Kalan Gün & Kalan Kota Bütçesi</span><strong id="coachKalan">- gün / - m³</strong></div>
+              </div>
+              <div class="coach-advice" id="coachAdvice">Veriler hesaplanıyor...</div>
+              <div id="coachProjection" style="margin-top:6px;padding:7px 10px;border-radius:5px;font-size:11px;font-weight:600;background:#eef2ff;border:1px solid #c7d2fe;color:#1e3a8a;">📈 Dönem sonu tahmini hesaplanıyor...</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px;">
+            <button id="btnKaydet" class="btn-success" style="flex:1.5;justify-content:center;" onclick="kaydetVeYedekle()">✅ Kesinleşen Faturayı Kaydet</button>
+            <button id="btnInceleCik" class="btn-primary" style="flex:1.5;justify-content:center;display:none;" onclick="incelemedenCik()">↩️ İncelemeden Çık</button>
+            <button id="btnVazgec" class="btn-danger" style="display:none;" onclick="duzenlemeVazgec()">❌ Vazgeç</button>
+            <button class="btn-backup" style="flex:1;justify-content:center;" onclick="exportCSV()">📊 Excel'e Aktar (.csv)</button>
+            <button id="btnTemizle" onclick="formTemizle()">Temizle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="resizer" id="resizer1" title="Genişliği ayarlamak için sağa-sola sürükleyin"></div>
+    <div class="split-pane" id="pane2" style="width:40%;">
+      <div class="card">
+        <div class="card-header"><span>2. CANLI FATURA VE DOLAR DÖKÜMÜ</span><span id="tutarModEtiket" style="font-size:10px;color:#64748b;">Otomatik Hesap</span></div>
+        <div class="card-body">
+          <div style="overflow-x:auto;">
+            <table class="result-table">
+              <tr><td colspan="2" class="result-section">Tüketim ve Enerji</td></tr>
+              <tr><td>Sayaç Hacmi / Düzeltilmiş Hacim</td><td id="resHacim">-</td></tr>
+              <tr><td>Toplam Enerji / Geçen Gün Sayısı</td><td id="resEnerji">-</td></tr>
+              <tr><td>Günlük Ort. Tüketim (m³ / Sm³)</td><td id="resGunluk">-</td></tr>
+              <tr><td colspan="2" class="result-section">Aylara Göre Kademe ve Birim Fiyat Dökümü</td></tr>
+              <tr><td>1. Ay Dökümü</td><td id="resAy1">-</td></tr>
+              <tr><td>2. Ay Dökümü</td><td id="resAy2">-</td></tr>
+              <tr><td colspan="2" class="result-section">TL ve Dolar ($) Fatura Özeti</td></tr>
+              <tr><td>Kademe-1 Tüketim & Tahmini Tutar</td><td id="resK1">-</td></tr>
+              <tr><td>Kademe-2 Tüketim & Tahmini Tutar</td><td id="resK2">-</td></tr>
+              <tr><td>Sistem Tahmini Toplam (KDV %20 Dahil)</td><td id="resTahminiTl">-</td></tr>
+              <tr class="total-row" id="rowToplamTl"><td>KAYDEDİLECEK NET FATURA (TL)</td><td id="resToplamTl">-</td></tr>
+              <tr class="total-row" id="rowToplamUsd"><td>KAYDEDİLECEK TUTAR (USD $)</td><td id="resToplamUsd">-</td></tr>
+              <tr><td>Net Birim Maliyetler (TL/m³ | $/m³)</td><td id="resBirimMaliyet">-</td></tr>
+            </table>
+          </div>
+          <div class="hint-note"><strong>* Güvenli Kullanım:</strong> Arşiv satırındaki <strong>👁️</strong> butonu kaydı değiştiremeyeceğiniz salt okunur modda açar. Değişiklik yapmak için <strong>✏️</strong> butonunu kullanın; vazgeçmek isterseniz <strong>❌ Vazgeç</strong> butonuna basın.</div>
+        </div>
+      </div>
+    </div>
+    <div class="resizer" id="resizer2" title="Genişliği ayarlamak için sağa-sola sürükleyin"></div>
+    <div class="split-pane" id="pane3" style="width:27%;">
+      <div class="card">
+        <div class="card-header"><span>3. İLİNİZİN KOTA & BİRİM FİYATI</span><div style="display:flex;gap:4px;"><button style="padding:4px 7px;font-size:10.5px;" onclick="varsayilanaDon()" title="Varsayılan kota ve fiyatlara dön">Sıfırla</button><button class="btn-primary" style="padding:4px 8px;" onclick="parametreleriKaydet()">Kaydet</button></div></div>
+        <div class="card-body">
+          <div style="overflow-x:auto;">
+            <table class="tarife-table">
+              <thead><tr><th>Ay</th><th>Kota (Sm³)</th><th>Kad-1 (TL/kWh)</th><th>Kad-2 (TL/kWh)</th></tr></thead>
+              <tbody id="tarifeBody"></tbody>
+            </table>
+          </div>
+          <div class="hint-note" style="margin-top:6px;">* Varsayılan kotalar İzmir içindir. Farklı bir ildeyseniz dağıtım şirketinizin (İGDAŞ, Başkentgaz vb.) aylık kotalarını ve KDV hariç birim fiyatlarını girip Kaydet'e basın.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="height:auto;overflow:visible;">
+    <div class="card-header"><span>4. UZUN DÖNEM FATURA ARŞİVİ, FİLTRELEME VE ALT TOPLAMLAR</span><span id="arsivSayac" class="badge b-k1">0 / 0 Kayıt Gösteriliyor</span></div>
+    <div class="card-body">
+      <div class="summary-strip">
+        <div class="sum-card"><span>Filtreli Dönem / Gün</span><strong id="sumGun">0 Fatura / 0 Gün</strong></div>
+        <div class="sum-card"><span>Toplam Sayaç / Düzeltilmiş</span><strong id="sumHacim">0 m³ / 0 Sm³</strong></div>
+        <div class="sum-card"><span>Toplam Enerji (kWh)</span><strong id="sumKwh">0 kWh</strong></div>
+        <div class="sum-card"><span>Kademe-1 / Kademe-2 (kWh)</span><strong id="sumKademe">0 / 0 kWh</strong></div>
+        <div class="sum-card"><span>Toplam Tutar (TL)</span><strong id="sumTl">0,00 TL</strong></div>
+        <div class="sum-card"><span>Toplam Tutar (USD $)</span><strong id="sumUsd">$0.00</strong></div>
+        <div class="sum-card"><span>Ort. m³ Maliyeti ($ / TL)</span><strong id="sumBirim">$0.00 / 0,00 TL</strong></div>
+      </div>
+      <div class="filters">
+        <div class="form-group"><label>Yıl:</label><select id="filtreYil" onchange="tabloyuCiz()"><option value="">Tüm Yıllar</option></select></div>
+        <div class="form-group"><label>Dönem Ayı:</label><select id="filtreAy" onchange="tabloyuCiz()"><option value="">Tüm Aylar</option><option value="01">Ocak</option><option value="02">Şubat</option><option value="03">Mart</option><option value="04">Nisan</option><option value="05">Mayıs</option><option value="06">Haziran</option><option value="07">Temmuz</option><option value="08">Ağustos</option><option value="09">Eylül</option><option value="10">Ekim</option><option value="11">Kasım</option><option value="12">Aralık</option></select></div>
+        <div class="form-group"><label>Kademe Durumu:</label><select id="filtreDurum" onchange="tabloyuCiz()"><option value="">Tümü</option><option value="K1">Sadece Kademe-1</option><option value="K2">Sadece Kademe-2</option><option value="MIX">Karışık (1 Ay Aştı)</option></select></div>
+        <div class="form-group" style="flex:1;"><label>Not / Arama:</label><input type="text" id="filtreArama" placeholder="Not içinde ara..." oninput="tabloyuCiz()" /></div>
+        <button onclick="filtreSifirla()">Filtreleri Sıfırla</button>
+      </div>
+      
+      <div id="chartPanelWrap" style="margin-bottom:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+          <div style="font-weight:800;color:#1e3a8a;font-size:12px;">📈 FİLTRELİ DÖNEM ANALİZ GRAFİKLERİ (TÜKETİM, TL, USD & KUR TRENDİ)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:11px;font-weight:600;align-items:center;">
+            <span style="color:#3b82f6;">▮ Tüketim (m³)</span>
+            <span style="color:#1e3a8a;">— Tutar (TL)</span>
+            <span style="color:#15803d;">— Tutar (USD $)</span>
+            <span style="color:#ea580c;">--- Kur (TL/$)</span>
+            <span style="color:#dc2626;">— Birim ($/m³)</span>
+            <button type="button" style="padding:3px 8px;font-size:10.5px;" onclick="toggleChartPanel()" id="btnToggleChart">Grafikleri Gizle ▴</button>
+          </div>
+        </div>
+        <div id="chartCanvasContainer" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:6px;position:relative;">
+            <div style="font-size:10.5px;font-weight:700;color:#475569;margin-bottom:4px;">1. Aylık Tüketim (m³) vs. Ödenen TL & USD ($)</div>
+            <canvas id="chartMain" style="width:100%;height:210px;display:block;"></canvas>
+          </div>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:6px;position:relative;">
+            <div style="font-size:10.5px;font-weight:700;color:#475569;margin-bottom:4px;">2. Dolar Kuru (TL/$) vs. Reel Birim Maliyet ($/m³)</div>
+            <canvas id="chartRate" style="width:100%;height:210px;display:block;"></canvas>
+          </div>
+        </div>
+        <div id="chartHoverInfo" style="margin-top:6px;font-size:11px;color:#334155;background:#eff6ff;border:1px solid #bfdbfe;border-radius:5px;padding:5px 10px;min-height:24px;">
+          💡 Grafik üzerindeki noktaların üzerine fareyle gelerek o dönemin detaylı rakamlarını görebilirsiniz.
+        </div>
+      </div>
+      <div class="table-wrap" id="archiveTableWrap">
+        <table class="archive">
+          <thead><tr><th>Yıl</th><th>Dönem</th><th>İlk Okuma</th><th>Son Okuma</th><th>Gün</th><th>Sayaç (m³)</th><th>Düz. (Sm³)</th><th>Enerji (kWh)</th><th>Kad-1 (kWh)</th><th>Kad-2 (kWh)</th><th>Durum</th><th>Toplam (TL)</th><th>Kur (TL/$)</th><th>Toplam ($)</th><th>Birim ($/m³)</th><th>Not / İşlem</th></tr></thead>
+          <tbody id="arsivBody"></tbody>
+        </table>
+      </div>
+      <div class="v-resizer" id="archiveVResizer" onpointerdown="startArchiveResize(event)" ondblclick="toggleArchiveFull()" title="Tablo yüksekliğini ayarlamak için yukarı-aşağı sürükleyin (Çift tıkla: Tümünü Göster / Daralt)"></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<div class="modal-overlay" id="kilavuzModal" onclick="if(event.target===this)kilavuzKapat()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📘 İZMİR DOĞALGAZ FATURA, KOTA KOÇU & EKONOMİK ANALİZ SİSTEMİ — KULLANIM KILAVUZU</h2>
+      <button onclick="kilavuzKapat()" style="background:#ef4444;border-color:#dc2626;color:#fff;">✕ Kapat (ESC)</button>
+    </div>
+    <div class="modal-body">
+      <div class="guide-sec">
+        <h3>1. İki Temel Çalışma Modu: Ara Okuma vs. Kesinleşen Fatura</h3>
+        <ul>
+          <li><span class="guide-badge">Ara Okuma Modu (Tahmini Hesap)</span> Ay ortasında sayacınıza baktığınızda <strong>İlk Okuma Tarihi</strong>, <strong>Okuma Tarihi (Bugün)</strong> ve güncel endeksi girin. Yeşil <strong>🔒 Gerçek Fatura Tutarı</strong> kutusunu <strong>boş bırakın</strong>. Sistem sağdaki güncel birim fiyatlardan faturanızı %0,5 hassasiyetle tahmin eder.</li>
+          <li><span class="guide-badge">Kesinleşen Fatura Modu (Kilitli Kayıt)</span> Faturanız kesilip geldiğinde faturadaki net ödenecek tutarı yeşil <strong>🔒 Gerçek Fatura Tutarı (TL)</strong> kutusuna ve o ayın ortalama kurunu <strong>Dolar Kuru</strong> kutusuna yazıp <strong>✅ Kesinleşen Faturayı Kaydet</strong> butonuna basın. Bu tutar ve dolar karşılığı kilitlenerek arşive işlenir; ileride tarifelere zam gelse bile geçmiş kayıtlarınız değişmez.</li>
+        </ul>
+      </div>
+      <div class="guide-sec">
+        <h3>2. Kota Koçu & Kalan Gün Planlayıcı Nasıl Kullanılır?</h3>
+        <ul>
+          <li><strong>Okuma Tarihi (Bugün):</strong> Sayacı okuduğunuz bugünün tarihini yazın (yanındaki <strong>Bugün</strong> butonu otomatik doldurur).</li>
+          <li><strong>Beklenen Fatura Kesim Tarihi:</strong> Faturanızın kesileceği gelecek tarihi seçin (örn. ayın 11'i).</li>
+          <li><strong>Hedef Dönem Kotası (m³):</strong> Aşmak istemediğiniz üst sınırı (örn. Aralık alt sınırı <strong>196 m³</strong>) yazın. Program mevcut tüketiminizi düşerek kalan günde günde ortalama kaç m³ yakabileceğinizi yeşil/turuncu uyarı şeridinde gösterir.</li>
+        </ul>
+      </div>
+      <div class="guide-sec">
+        <h3>3. Arşiv Tablosu Butonları (Güvenli İnceleme ve Düzenleme)</h3>
+        <ul>
+          <li><strong>👁️ Salt Okunur İncele:</strong> Geçmiş bir faturayı üst panele yükler ancak tüm kutuları kilitler; yanlışlıkla veriyi bozma riski olmadan inceleyebilirsiniz. Çıkmak için <strong>↩️ İncelemeden Çık</strong> butonuna basın.</li>
+          <li><strong>✏️ Düzenle:</strong> Kaydı düzenleme modunda açar. Dolar kurunu veya notu güncelleyip <strong>💾 Değişiklikleri Güncelle</strong> diyebilir veya hiçbir değişiklik yapmadan çıkmak için <strong>❌ Vazgeç</strong> butonuna basabilirsiniz.</li>
+          <li><strong>🗑️ Sil:</strong> Onay alarak kaydı arşivden kaldırır.</li>
+        </ul>
+      </div>
+      <div class="guide-sec">
+        <h3>4. Aylık Kota & Birim Fiyat Tablosu (3. Sütun)</h3>
+        <ul>
+          <li>Sağdaki tabloda 12 ayın İzmirgaz kademe kotaları (Sm³) ve KDV hariç birim fiyatları (TL/kWh) yer alır. Zam geldiğinde yeni fiyatları girip sağ üstteki <strong>Kaydet</strong> butonuna basmanız yeterlidir.</li>
+          <li>Üstteki <strong>↔ Sütunları Eşitle</strong> butonu veya sütun aralarındaki gri tutamaçlarla 3 panelin genişliğini ekranınıza göre ayarlayabilirsiniz.</li>
+        </ul>
+      </div>
+      <div class="guide-sec">
+        <h3>5. 5 Klasöre Otomatik Eşzamanlı Yedekleme</h3>
+        <ul>
+          <li>Üst çubuktaki <strong>📁 Yedek Klasörü Ekle (Maks. 5)</strong> butonunu kullanarak Harici Disk, Mac mini, iCloud, Google Drive veya Dropbox klasörlerinizi bir kez tanıtın.</li>
+          <li>Her yeni fatura kaydettiğinizde veya <strong>💾 Klasörlere Yedekle</strong> butonuna bastığınızda <code>dogalgaz_arsiv_yedek.json</code> dosyası seçtiğiniz tüm klasörlere aynı anda güncellenir.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var VARSAYILAN_PARAMETRELER = {
+  1:  { kota: 277, k1: 1.95275, k2: 2.423566 },
+  2:  { kota: 309, k1: 1.95275, k2: 2.423566 },
+  3:  { kota: 258, k1: 1.95275, k2: 2.423566 },
+  4:  { kota: 158, k1: 1.95275, k2: 2.423566 },
+  5:  { kota: 66,  k1: 1.95275, k2: 2.423566 },
+  6:  { kota: 27,  k1: 1.95275, k2: 2.423566 },
+  7:  { kota: 19,  k1: 1.95275, k2: 2.423566 },
+  8:  { kota: 18,  k1: 1.95275, k2: 2.423566 },
+  9:  { kota: 19,  k1: 1.95275, k2: 2.423566 },
+  10: { kota: 25,  k1: 1.95275, k2: 2.423566 },
+  11: { kota: 68,  k1: 1.95275, k2: 2.423566 },
+  12: { kota: 196, k1: 1.95275, k2: 2.423566 }
+};
+
+var AY_ISIMLERI = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+var parametreler = null;
+try {
+  parametreler = JSON.parse(localStorage.getItem("izmirgaz_param_public_v1"));
+} catch (e) {}
+if (!parametreler || !parametreler[1] || !parametreler[12] || !parametreler[1].kota) {
+  parametreler = JSON.parse(JSON.stringify(VARSAYILAN_PARAMETRELER));
+  localStorage.setItem("izmirgaz_param_public_v1", JSON.stringify(parametreler));
+}
+
+var kayitlar = JSON.parse(localStorage.getItem("izmirgaz_kayitlar_public_v1")) || [];
+if (kayitlar.length === 0 && window.__EMBEDDED_DATA__ && window.__EMBEDDED_DATA__.kayitlar) {
+  kayitlar = window.__EMBEDDED_DATA__.kayitlar;
+  if (window.__EMBEDDED_DATA__.parametreler) parametreler = window.__EMBEDDED_DATA__.parametreler;
+}
+var sonHesap = null, duzenlenenId = null, backupFolders = [];
+var _chartPointsMain = [], _chartPointsRate = [];
+
+function kilavuzAc() { var m = document.getElementById("kilavuzModal"); if (m) m.style.display = "flex"; }
+function kilavuzKapat() { var m = document.getElementById("kilavuzModal"); if (m) m.style.display = "none"; }
+document.addEventListener("keydown", function(e) { if (e.key === "Escape") kilavuzKapat(); });
+
+function toggleBackupDrawer() {
+  var d = document.getElementById("backupDrawer");
+  var b = document.getElementById("btnToggleBackup");
+  if (!d) return;
+  if (d.style.display === "none" || d.style.display === "") {
+    d.style.display = "flex";
+    if (b) b.textContent = "⚙️ Yedek Klasörleri ▴";
+  } else {
+    d.style.display = "none";
+    if (b) b.textContent = "⚙️ Yedek Klasörleri ▾";
+  }
+}
+
+function bugunuYaz() {
+  var d = new Date();
+  var str = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  document.getElementById("sonTarih").value = str;
+  hesapla();
+}
+
+function varsayilanaDon() {
+  parametreler = JSON.parse(JSON.stringify(VARSAYILAN_PARAMETRELER));
+  localStorage.setItem("izmirgaz_param_public_v1", JSON.stringify(parametreler));
+  tarifeTablosuCiz();
+  hesapla();
+  showToast("🔄 Kotalar (277..196) ve birim fiyatlar (1,95275 / 2,423566) geri yüklendi.");
+}
+
+function startArchiveResize(e) {
+  e.preventDefault();
+  var wrap = document.getElementById("archiveTableWrap");
+  var rz = document.getElementById("archiveVResizer");
+  if (!wrap || !rz) return;
+  rz.setPointerCapture(e.pointerId);
+  var startY = e.clientY;
+  var startH = wrap.getBoundingClientRect().height;
+  rz.classList.add("dragging");
+  document.body.style.cursor = "row-resize";
+
+  function onMove(ev) {
+    wrap.style.height = Math.max(120, startH + (ev.clientY - startY)) + "px";
+  }
+  function onUp(ev) {
+    rz.releasePointerCapture(ev.pointerId);
+    rz.classList.remove("dragging");
+    document.body.style.cursor = "";
+    rz.removeEventListener("pointermove", onMove);
+    rz.removeEventListener("pointerup", onUp);
+    localStorage.setItem("izmirgaz_archive_height", Math.round(wrap.getBoundingClientRect().height));
+  }
+  rz.addEventListener("pointermove", onMove);
+  rz.addEventListener("pointerup", onUp);
+}
+
+function toggleArchiveFull() {
+  var wrap = document.getElementById("archiveTableWrap");
+  if (!wrap) return;
+  if (wrap.style.height === "auto") {
+    wrap.style.height = "340px";
+    localStorage.setItem("izmirgaz_archive_height", "340");
+  } else {
+    wrap.style.height = "auto";
+    localStorage.removeItem("izmirgaz_archive_height");
+  }
+}
+
+function initColumnResizers() {
+  var w = document.getElementById("splitWrapper"), p1 = document.getElementById("pane1"), p2 = document.getElementById("pane2"), p3 = document.getElementById("pane3"), r1 = document.getElementById("resizer1"), r2 = document.getElementById("resizer2");
+  try {
+    var s = JSON.parse(localStorage.getItem("izmirgaz_pane_widths"));
+    if (s && s.w1 && s.w2 && s.w3) {
+      p1.style.width = s.w1 + "%"; p2.style.width = s.w2 + "%"; p3.style.width = s.w3 + "%";
+    }
+  } catch (e) {}
+  function drag(rz, l, r) {
+    var sx = 0, sl = 0, sr = 0, tw = 0;
+    rz.addEventListener("pointerdown", function(e) {
+      e.preventDefault(); rz.setPointerCapture(e.pointerId); sx = e.clientX;
+      tw = w.getBoundingClientRect().width - 24; sl = l.getBoundingClientRect().width; sr = r.getBoundingClientRect().width;
+      rz.classList.add("dragging"); document.body.style.cursor = "col-resize";
+      function mv(ev) {
+        var dx = ev.clientX - sx, nl = sl + dx, nr = sr - dx;
+        if (nl < 220 || nr < 220) return;
+        l.style.width = ((nl / tw) * 100).toFixed(2) + "%";
+        r.style.width = ((nr / tw) * 100).toFixed(2) + "%";
+      }
+      function up(ev) {
+        rz.releasePointerCapture(ev.pointerId); rz.classList.remove("dragging"); document.body.style.cursor = "";
+        rz.removeEventListener("pointermove", mv); rz.removeEventListener("pointerup", up);
+        localStorage.setItem("izmirgaz_pane_widths", JSON.stringify({ w1: parseFloat(p1.style.width), w2: parseFloat(p2.style.width), w3: parseFloat(p3.style.width) }));
+      }
+      rz.addEventListener("pointermove", mv); rz.addEventListener("pointerup", up);
+    });
+  }
+  drag(r1, p1, p2); drag(r2, p2, p3);
+}
+
+function resetColumnWidths() {
+  document.getElementById("pane1").style.width = "33%";
+  document.getElementById("pane2").style.width = "40%";
+  document.getElementById("pane3").style.width = "27%";
+  localStorage.removeItem("izmirgaz_pane_widths");
+  showToast("↔ Sütun genişlikleri sıfırlandı.");
+}
+
+function openFolderDB() {
+  return new Promise(function(res, rej) {
+    var req = indexedDB.open("IzmirGazBackupDB_v4", 1);
+    req.onupgradeneeded = function(e) {
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains("folders")) db.createObjectStore("folders", { keyPath: "id", autoIncrement: true });
+    };
+    req.onsuccess = function() { res(req.result); };
+    req.onerror = function() { rej(req.error); };
+  });
+}
+
+async function loadSavedFolders() {
+  if (!window.showDirectoryPicker) return;
+  try {
+    var db = await openFolderDB(), tx = db.transaction("folders", "readonly");
+    var all = await new Promise(function(res) { var r = tx.objectStore("folders").getAll(); r.onsuccess = function() { res(r.result || []); }; });
+    backupFolders = []; var na = false;
+    for (var i = 0; i < all.length; i++) {
+      var it = all[i], pm = await it.handle.queryPermission({ mode: "readwrite" }), gr = pm === "granted";
+      if (!gr) na = true;
+      backupFolders.push({ id: it.id, name: it.name, handle: it.handle, granted: gr });
+    }
+    var br = document.getElementById("btnReauth");
+    if (br) br.style.display = na ? "inline-flex" : "none";
+    renderBackupSlots();
+  } catch (e) {}
+}
+
+async function addBackupFolder() {
+  if (!window.showDirectoryPicker) { alert("Lütfen güncel Google Chrome kullanın."); return; }
+  if (backupFolders.length >= 5) { showToast("⚠️ En fazla 5 yedek klasörü ekleyebilirsiniz."); return; }
+  try {
+    var h = await window.showDirectoryPicker({ mode: "readwrite" });
+    for (var i = 0; i < backupFolders.length; i++) {
+      if (await backupFolders[i].handle.isSameEntry(h)) { showToast("ℹ️ Bu klasör yolu zaten listede ekli."); return; }
+    }
+    var etiket = prompt("Bu yedek konumu için ana dizin / ortam adı girin\n(Örn: Mac mini, Harici Disk, iCloud, Google Drive, Dropbox):", h.name);
+    if (etiket === null) return;
+    etiket = etiket.trim() || h.name;
+    var displayName = etiket + " (" + h.name + ")";
+    var db = await openFolderDB(), tx = db.transaction("folders", "readwrite");
+    var id = await new Promise(function(res) { var r = tx.objectStore("folders").add({ name: displayName, handle: h }); r.onsuccess = function() { res(r.result); }; });
+    backupFolders.push({ id: id, name: displayName, handle: h, granted: true });
+    renderBackupSlots();
+    showToast("✅ \"" + displayName + "\" yedek yollarına eklendi.");
+  } catch (e) { if (e.name !== "AbortError") showToast("❌ Klasör eklenemedi."); }
+}
+
+async function renameBackupFolder(id) {
+  var f = backupFolders.find(function(x) { return x.id === id; });
+  if (!f) return;
+  var yeni = prompt("Yedek konumu adını düzenleyin (Örn: Mac mini, iCloud, Drive):", f.name);
+  if (!yeni || !yeni.trim()) return;
+  f.name = yeni.trim();
+  var db = await openFolderDB(), tx = db.transaction("folders", "readwrite");
+  tx.objectStore("folders").put({ id: f.id, name: f.name, handle: f.handle });
+  renderBackupSlots();
+  showToast("✏️ Yedek konumu adı güncellendi.");
+}
+
+async function removeBackupFolder(id) {
+  var db = await openFolderDB(), tx = db.transaction("folders", "readwrite");
+  tx.objectStore("folders").delete(id);
+  backupFolders = backupFolders.filter(function(f) { return f.id !== id; });
+  renderBackupSlots();
+}
+
+async function reauthorizeFolders() {
+  var ad = false;
+  for (var i = 0; i < backupFolders.length; i++) {
+    var f = backupFolders[i];
+    if (!f.granted) {
+      var r = await f.handle.requestPermission({ mode: "readwrite" });
+      f.granted = (r === "granted");
+      if (!f.granted) ad = true;
+    }
+  }
+  document.getElementById("btnReauth").style.display = ad ? "inline-flex" : "none";
+  renderBackupSlots();
+  showToast("🔓 Klasör izinleri yenilendi.");
+}
+
+function renderBackupSlots() {
+  var el = document.getElementById("backupSlots");
+  if (!el) return;
+  if (backupFolders.length === 0) {
+    el.innerHTML = '<span style="font-size:11px;color:#94a3b8;">Otomatik yedek klasörü seçilmedi (Maks. 5 yol).</span>';
+    return;
+  }
+  el.innerHTML = backupFolders.map(function(f, i) {
+    return '<div class="slot-badge ' + (f.granted ? 'active' : 'locked') + '"><span style="cursor:pointer;" title="İsmi düzenlemek için tıklayın" onclick="renameBackupFolder(' + f.id + ')">' + (i + 1) + '. 📁 ' + f.name + ' ' + (f.granted ? '✓' : '🔒') + '</span><span class="slot-remove" onclick="removeBackupFolder(' + f.id + ')">×</span></div>';
+  }).join("");
+}
+
+async function sadeceYedekle() {
+  if (backupFolders.length === 0) {
+    showToast("⚠️ Önce ⚙️ Yedek Klasörleri çekmecesinden en az 1 klasör seçin.");
+    return;
+  }
+  var pl = JSON.stringify({ versiyon: "13.0", tarih: new Date().toISOString(), parametreler: parametreler, kayitlar: kayitlar }, null, 2), ok = 0;
+  for (var i = 0; i < backupFolders.length; i++) {
+    var f = backupFolders[i];
+    try {
+      if (!f.granted) { var pm = await f.handle.requestPermission({ mode: "readwrite" }); f.granted = (pm === "granted"); }
+      if (!f.granted) continue;
+      var fh = await f.handle.getFileHandle("dogalgaz_arsiv_yedek.json", { create: true }), w = await fh.createWritable();
+      await w.write(pl); await w.close(); ok++;
+    } catch (e) {}
+  }
+  renderBackupSlots();
+  showToast("💾 " + ok + "/" + backupFolders.length + " klasöre yedek yazıldı!");
+}
+
+function gunFarki(t1, t2) {
+  var p1 = t1.split("-").map(Number), p2 = t2.split("-").map(Number);
+  return Math.round((Date.UTC(p2[0], p2[1] - 1, p2[2]) - Date.UTC(p1[0], p1[1] - 1, p1[2])) / 86400000);
+}
+
+function aylaraBol(b, s) {
+  var p1 = b.split("-").map(Number), p2 = s.split("-").map(Number);
+  var cur = new Date(Date.UTC(p1[0], p1[1] - 1, p1[2])), end = new Date(Date.UTC(p2[0], p2[1] - 1, p2[2])), m = new Map();
+  while (cur < end) {
+    var y = cur.getUTCFullYear(), a = cur.getUTCMonth() + 1, k = y + "-" + a, ag = new Date(Date.UTC(y, a, 0)).getUTCDate();
+    if (!m.has(k)) m.set(k, { yil: y, ay: a, gun: 0, aydakiGun: ag });
+    m.get(k).gun += 1;
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return Array.from(m.values());
+}
+
+function formatTR(n, d) {
+  if (d === undefined) d = 2;
+  return n.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function sayiOku(id, varsayilan) {
+  var el = document.getElementById(id);
+  if (!el) return varsayilan;
+  var v = el.value;
+  if (v === "" || v === null || v === undefined) return varsayilan;
+  v = String(v).replace(",", ".");
+  var n = parseFloat(v);
+  return isNaN(n) ? varsayilan : n;
+}
+
+function formKilitle(kilitli) {
+  var ids = ["ilkTarih", "sonTarih", "ilkEndeks", "sonEndeks", "katsayi", "isilDeger", "dolarKuru", "gercekFaturaTl", "donemNotu", "kullanilanM3Input", "hedefKesimTarihi", "hedefKotaManuelM3"];
+  ids.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.disabled = kilitli; el.style.opacity = kilitli ? "0.85" : "1"; }
+  });
+  var titleEl = document.getElementById("pane1Title");
+  var hdr = document.getElementById("pane1Header");
+  var btnSave = document.getElementById("btnKaydet");
+  var btnClr = document.getElementById("btnTemizle");
+  var btnIncCik = document.getElementById("btnInceleCik");
+  if (kilitli) {
+    if (titleEl) titleEl.textContent = "👁️ KAYIT İNCELEME MODU (SALT OKUNUR)";
+    if (hdr) hdr.style.background = "#dbeafe";
+    if (btnSave) btnSave.style.display = "none";
+    if (btnClr) btnClr.style.display = "none";
+    if (btnIncCik) btnIncCik.style.display = "inline-flex";
+  } else {
+    if (titleEl) titleEl.textContent = "1. SAYAÇ & FATURA GİRİŞİ (SARI ALANLAR)";
+    if (hdr) hdr.style.background = "#eff6ff";
+    if (btnSave) btnSave.style.display = "inline-flex";
+    if (btnClr) btnClr.style.display = "inline-flex";
+    if (btnIncCik) btnIncCik.style.display = "none";
+  }
+}
+
+function hesapla() {
+  var it = document.getElementById("ilkTarih").value;
+  var st = document.getElementById("sonTarih").value;
+  var hk = document.getElementById("hedefKesimTarihi").value;
+  var ie = sayiOku("ilkEndeks", 0);
+  var se = sayiOku("sonEndeks", 0);
+  var kt = sayiOku("katsayi", 1.01618);
+  var idg = sayiOku("isilDeger", 9530);
+  var kur = sayiOku("dolarKuru", 35.1);
+  var gercekTl = sayiOku("gercekFaturaTl", 0);
+
+  if (!it || !st) return;
+
+  var gg = Math.max(1, gunFarki(it, st));
+  var hm3 = Math.max(0, se - ie);
+  var km3El = document.getElementById("kullanilanM3Input");
+  if (km3El && document.activeElement !== km3El) km3El.value = Math.round(hm3);
+
+  var hsm3 = hm3 * kt;
+  var tkwh = hsm3 * (idg / 860);
+  var gsm3 = hsm3 / gg;
+  var gkwh = tkwh / gg;
+  var mh = hm3 / gg;
+
+  var ga = aylaraBol(it, st);
+  var k1k = 0, k2k = 0, k1t = 0, k2t = 0, am = [];
+
+  ga.forEach(function(x) {
+    var p = parametreler[x.ay] || VARSAYILAN_PARAMETRELER[x.ay];
+    var aks = (p.kota / x.aydakiGun) * x.gun;
+    var ahs = gsm3 * x.gun;
+    var ahk = gkwh * x.gun;
+    var akk = aks * (idg / 860);
+    var c1 = Math.min(ahk, akk);
+    var c2 = Math.max(0, ahk - akk);
+    var t1 = c1 * p.k1;
+    var t2 = c2 * p.k2;
+    k1k += c1; k2k += c2; k1t += t1; k2t += t2;
+    var atd = (t1 + t2) * 1.20;
+    am.push(AY_ISIMLERI[x.ay] + " (" + x.gun + "g • Kota: " + formatTR(aks, 1) + ") → " + formatTR(ahs, 1) + " Sm³ • " + (c2 > 0 ? "Kad-2 Aşımı" : "Kademe-1") + " (" + formatTR(atd) + " TL)");
+  });
+
+  var tahminiToplamTl = (k1t + k2t) * 1.20;
+  var kilitliMi = gercekTl > 0;
+  var kesinToplamTl = kilitliMi ? gercekTl : tahminiToplamTl;
+  var kesinToplamUsd = kur > 0 ? kesinToplamTl / kur : 0;
+
+  document.getElementById("resHacim").textContent = formatTR(hm3, 0) + " m³ / " + formatTR(hsm3, 2) + " Sm³";
+  document.getElementById("resEnerji").textContent = formatTR(tkwh, 2) + " kWh / " + gg + " Gün";
+  document.getElementById("resGunluk").textContent = formatTR(mh, 2) + " m³ / " + formatTR(gsm3, 2) + " Sm³";
+  document.getElementById("resAy1").textContent = am[0] || "-";
+  document.getElementById("resAy2").textContent = am[1] || "Tek takvim ayı içinde";
+  document.getElementById("resK1").textContent = formatTR(k1k, 2) + " kWh → " + formatTR(k1t, 2) + " TL";
+  document.getElementById("resK2").textContent = formatTR(k2k, 2) + " kWh → " + formatTR(k2t, 2) + " TL";
+  document.getElementById("resTahminiTl").textContent = formatTR(tahminiToplamTl, 2) + " TL";
+
+  var modEl = document.getElementById("tutarModEtiket");
+  var rTl = document.getElementById("rowToplamTl");
+  var rUsd = document.getElementById("rowToplamUsd");
+  if (kilitliMi) {
+    modEl.textContent = "🔒 Gerçek Fatura Tutarı Kilitli";
+    modEl.style.color = "#065f46";
+    rTl.className = "total-row locked-row";
+    rUsd.className = "total-row locked-row";
+  } else {
+    modEl.textContent = "Otomatik Tahmini Hesap";
+    modEl.style.color = "#64748b";
+    rTl.className = "total-row";
+    rUsd.className = "total-row";
+  }
+
+  document.getElementById("resToplamTl").textContent = formatTR(kesinToplamTl, 2) + " TL" + (kilitliMi ? " 🔒" : "");
+  document.getElementById("resToplamUsd").textContent = "$" + formatTR(kesinToplamUsd, 2) + " (Kur: " + formatTR(kur, 4) + ")";
+  document.getElementById("resBirimMaliyet").textContent = hm3 > 0 ? formatTR(kesinToplamTl / hm3, 2) + " TL/m³ | $" + formatTR(kesinToplamUsd / hm3, 3) + "/m³" : "-";
+
+  var bg = document.getElementById("ozetDurumBadge");
+  if (k2k > 0 && k1k > 0) { bg.className = "badge b-mix"; bg.textContent = "KARIŞIK (1 Ay Aştı)"; }
+  else if (k2k > 0) { bg.className = "badge b-k2"; bg.textContent = "Kademe-2"; }
+  else { bg.className = "badge b-k1"; bg.textContent = "Kademe-1"; }
+
+  var ht = (hk && hk >= st) ? hk : st;
+  var toplamDonemGun = Math.max(1, gunFarki(it, ht));
+  var hedefKotaM3 = sayiOku("hedefKotaManuelM3", 196);
+  var kg = Math.max(0, gunFarki(st, ht));
+  var kkm = hedefKotaM3 - hm3;
+
+  document.getElementById("coachOrt").textContent = formatTR(mh, 2) + " m³/gün (" + gg + " günde " + formatTR(hm3, 0) + " m³)";
+  document.getElementById("coachKalan").textContent = kg + " gün / " + formatTR(kkm, 1) + " m³";
+
+  var adv = document.getElementById("coachAdvice");
+  if (kkm < 0) {
+    adv.className = "coach-advice danger";
+    adv.textContent = "🚨 Gerçek Sınır Aşıldı: " + formatTR(hedefKotaM3, 0) + " m³ sınırını " + formatTR(Math.abs(kkm), 1) + " m³ geçtiniz.";
+  } else if (kg === 0) {
+    adv.className = "coach-advice";
+    adv.textContent = "✅ Limit İçindesiniz: " + formatTR(hedefKotaM3, 0) + " m³ sınırının " + formatTR(kkm, 1) + " m³ altında tamamladınız.";
+  } else {
+    var gl = kkm / kg;
+    if (mh <= gl) {
+      adv.className = "coach-advice";
+      adv.textContent = "✅ Limit İçindesiniz (" + formatTR(hedefKotaM3, 0) + " m³): Kalan " + kg + " günde günlük ortalama " + formatTR(gl, 2) + " m³ yakabilirsiniz (mevcut hızınız " + formatTR(mh, 2) + " m³/gün).";
+    } else {
+      adv.className = "coach-advice warn";
+      adv.textContent = "⚠️ Dikkat (" + formatTR(hedefKotaM3, 0) + " m³): Mevcut hızınız (" + formatTR(mh, 2) + " m³/gün) yüksek. Sınırda kalmak için kalan " + kg + " günde ortalamayı " + formatTR(gl, 2) + " m³ seviyesine çekmelisiniz.";
+    }
+  }
+
+  var projEl = document.getElementById("coachProjection");
+  if (projEl) {
+    if (kg === 0) {
+      projEl.innerHTML = "📊 <strong>Dönem Sonu Özeti (" + toplamDonemGun + " Gün):</strong> Toplam <strong>" + formatTR(hm3, 1) + " m³</strong> tüketimle tahmini fatura <strong>" + formatTR(tahminiToplamTl, 2) + " TL</strong> ($" + formatTR(kur > 0 ? tahminiToplamTl / kur : 0, 2) + ") seviyesindedir.";
+    } else {
+      var tahminiDonemM3 = hm3 + (mh * kg);
+      var tahminiDonemSm3 = tahminiDonemM3 * kt;
+      var tahminiDonemKwh = tahminiDonemSm3 * (idg / 860);
+      var tahminiGunlukKwh = tahminiDonemKwh / toplamDonemGun;
+      var pK1Tl = 0, pK2Tl = 0;
+      aylaraBol(it, ht).forEach(function(x) {
+        var pr = parametreler[x.ay] || VARSAYILAN_PARAMETRELER[x.ay];
+        var aKs = (pr.kota / x.aydakiGun) * x.gun;
+        var aKk = aKs * (idg / 860);
+        var aHk = tahminiGunlukKwh * x.gun;
+        var c1 = Math.min(aHk, aKk);
+        var c2 = Math.max(0, aHk - aKk);
+        pK1Tl += c1 * pr.k1;
+        pK2Tl += c2 * pr.k2;
+      });
+      var tahminiKesimTl = (pK1Tl + pK2Tl) * 1.20;
+      var tahminiKesimUsd = kur > 0 ? tahminiKesimTl / kur : 0;
+      projEl.innerHTML = "📈 <strong>Dönem Sonu Tahmini (" + toplamDonemGun + " Gün):</strong> Mevcut " + formatTR(mh, 2) + " m³/gün hızla giderseniz toplam <strong>" + formatTR(tahminiDonemM3, 1) + " m³</strong> tüketimle faturanız yaklaşık <strong>" + formatTR(tahminiKesimTl, 2) + " TL</strong> ($" + formatTR(tahminiKesimUsd, 2) + ") gelecektir.";
+    }
+  }
+
+  var san = parseInt(st.slice(5, 7), 10);
+  sonHesap = { id: duzenlenenId || Date.now(), yil: st.slice(0, 4), donemAyNo: st.slice(5, 7), donemAd: AY_ISIMLERI[san], ilkTarih: it, sonTarih: st, gun: gg, ilkEndeks: ie, sonEndeks: se, m3: Math.round(hm3), sm3: hsm3, kwh: tkwh, k1Kwh: k1k, k2Kwh: k2k, durumKod: k2k > 0 ? (k1k > 0 ? "MIX" : "K2") : "K1", toplamTl: kesinToplamTl, kilitli: kilitliMi, dolarKuru: kur, toplamUsd: kesinToplamUsd, birimUsd: hm3 > 0 ? kesinToplamUsd / hm3 : 0, not: document.getElementById("donemNotu").value.trim() };
+}
+
+async function kaydetVeYedekle() {
+  hesapla();
+  if (!sonHesap || sonHesap.m3 <= 0) { showToast("⚠️ Geçerli sayaç endeksleri girin."); return; }
+  if (duzenlenenId) {
+    var idx = kayitlar.findIndex(function(k) { return k.id === duzenlenenId; });
+    if (idx > -1) kayitlar[idx] = sonHesap;
+    duzenlenenId = null;
+    document.getElementById("btnVazgec").style.display = "none";
+    document.getElementById("btnKaydet").textContent = "✅ Kesinleşen Faturayı Kaydet";
+  } else {
+    kayitlar.unshift(sonHesap);
+  }
+  localStorage.setItem("izmirgaz_kayitlar_public_v1", JSON.stringify(kayitlar));
+  tabloyuCiz();
+  if (backupFolders.length > 0) await sadeceYedekle();
+  else showToast(sonHesap.kilitli ? "🔒 Kesinleşen fatura (" + formatTR(sonHesap.toplamTl) + " TL) sabitlenerek kaydedildi." : "✅ Tahmini fatura arşive kaydedildi.");
+}
+
+function kayitIncele(id) {
+  var k = kayitlar.find(function(x) { return x.id === id; });
+  if (!k) return;
+  duzenlenenId = null;
+  document.getElementById("btnVazgec").style.display = "none";
+  document.getElementById("ilkTarih").value = k.ilkTarih;
+  document.getElementById("sonTarih").value = k.sonTarih;
+  document.getElementById("hedefKesimTarihi").value = k.sonTarih;
+  document.getElementById("ilkEndeks").value = k.ilkEndeks;
+  document.getElementById("sonEndeks").value = k.sonEndeks;
+  document.getElementById("dolarKuru").value = k.dolarKuru;
+  document.getElementById("gercekFaturaTl").value = k.kilitli ? k.toplamTl : "";
+  document.getElementById("donemNotu").value = k.not || "";
+  hesapla();
+  formKilitle(true);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast("👁️ Kayıt salt okunur inceleme modunda açıldı.");
+}
+
+function incelemedenCik() {
+  formKilitle(false);
+  formTemizle();
+  showToast("↩️ İnceleme modundan çıkıldı, yeni girişe hazır.");
+}
+
+function kayitDuzenle(id) {
+  var k = kayitlar.find(function(x) { return x.id === id; });
+  if (!k) return;
+  formKilitle(false);
+  duzenlenenId = id;
+  document.getElementById("btnVazgec").style.display = "inline-flex";
+  document.getElementById("btnKaydet").textContent = "💾 Değişiklikleri Güncelle";
+  document.getElementById("ilkTarih").value = k.ilkTarih;
+  document.getElementById("sonTarih").value = k.sonTarih;
+  document.getElementById("hedefKesimTarihi").value = k.sonTarih;
+  document.getElementById("ilkEndeks").value = k.ilkEndeks;
+  document.getElementById("sonEndeks").value = k.sonEndeks;
+  document.getElementById("dolarKuru").value = k.dolarKuru;
+  document.getElementById("gercekFaturaTl").value = k.kilitli ? k.toplamTl : "";
+  document.getElementById("donemNotu").value = k.not || "";
+  hesapla();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast("✏️ Kayıt düzenleme modunda açıldı.");
+}
+
+function duzenlemeVazgec() {
+  duzenlenenId = null;
+  document.getElementById("btnVazgec").style.display = "none";
+  document.getElementById("btnKaydet").textContent = "✅ Kesinleşen Faturayı Kaydet";
+  formTemizle();
+  showToast("↩️ Düzenlemeden vazgeçildi, mevcut kayıt korundu.");
+}
+
+function kayitSil(id) {
+  if (!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
+  kayitlar = kayitlar.filter(function(k) { return k.id !== id; });
+  localStorage.setItem("izmirgaz_kayitlar_public_v1", JSON.stringify(kayitlar));
+  tabloyuCiz();
+  if (backupFolders.length > 0) sadeceYedekle();
+  showToast("🗑️ Kayıt silindi.");
+}
+
+function formTemizle() {
+  duzenlenenId = null;
+  if (kayitlar.length > 0) {
+    document.getElementById("ilkTarih").value = kayitlar[0].sonTarih;
+    document.getElementById("ilkEndeks").value = kayitlar[0].sonEndeks;
+  } else {
+    document.getElementById("ilkEndeks").value = document.getElementById("sonEndeks").value || "";
+  }
+  bugunuYaz();
+  document.getElementById("sonEndeks").value = "";
+  document.getElementById("gercekFaturaTl").value = "";
+  document.getElementById("donemNotu").value = "";
+  var k3 = document.getElementById("kullanilanM3Input");
+  if (k3) k3.value = "";
+  hesapla();
+}
+
+function tarifeTablosuCiz() {
+  var tb = document.getElementById("tarifeBody");
+  if (!tb) return;
+  var h = "";
+  for (var i = 1; i <= 12; i++) {
+    var p = parametreler[i] || VARSAYILAN_PARAMETRELER[i];
+    h += '<tr><td><strong>' + i + '</strong> <span style="color:#64748b;font-size:10px;">(' + AY_ISIMLERI[i].slice(0, 3) + ')</span></td>' +
+         '<td><input type="number" step="0.01" id="p_kota_' + i + '" value="' + p.kota + '" oninput="paramGuncelle(' + i + ')" /></td>' +
+         '<td><input type="number" step="0.000001" id="p_k1_' + i + '" value="' + p.k1 + '" oninput="paramGuncelle(' + i + ')" /></td>' +
+         '<td><input type="number" step="0.000001" id="p_k2_' + i + '" value="' + p.k2 + '" oninput="paramGuncelle(' + i + ')" /></td></tr>';
+  }
+  tb.innerHTML = h;
+}
+
+function paramGuncelle(a) {
+  parametreler[a] = { kota: sayiOku("p_kota_" + a, 0), k1: sayiOku("p_k1_" + a, 0), k2: sayiOku("p_k2_" + a, 0) };
+  hesapla();
+}
+
+function parametreleriKaydet() {
+  localStorage.setItem("izmirgaz_param_public_v1", JSON.stringify(parametreler));
+  hesapla();
+  showToast("💾 Aylık kota ve birim fiyat tablosu kaydedildi.");
+}
+
+function toggleChartPanel() {
+  var c = document.getElementById("chartCanvasContainer");
+  var b = document.getElementById("btnToggleChart");
+  if (!c) return;
+  if (c.style.display === "none") {
+    c.style.display = "grid";
+    if (b) b.textContent = "Grafikleri Gizle ▴";
+    grafikleriCiz(window._sonFiltreli || []);
+  } else {
+    c.style.display = "none";
+    if (b) b.textContent = "Grafikleri Göster ▾";
+  }
+}
+
+function grafikleriCiz(liste) {
+  window._sonFiltreli = liste;
+  var cont = document.getElementById("chartCanvasContainer");
+  if (!cont || cont.style.display === "none") return;
+  var data = liste.slice().sort(function(a, b) { return a.sonTarih.localeCompare(b.sonTarih); });
+  drawMainChart(data);
+  drawRateChart(data);
+}
+
+function setupCanvas(id) {
+  var canvas = document.getElementById(id);
+  if (!canvas) return null;
+  var dpr = window.devicePixelRatio || 1;
+  var rect = canvas.getBoundingClientRect();
+  var w = Math.max(300, rect.width);
+  var h = 210;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  var ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx: ctx, w: w, h: h };
+}
+
+function drawMainChart(data) {
+  var cObj = setupCanvas("chartMain");
+  if (!cObj) return;
+  var ctx = cObj.ctx, w = cObj.w, h = cObj.h;
+  _chartPointsMain = [];
+  if (data.length === 0) {
+    ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif";
+    ctx.fillText("Seçili filtreye uygun veri bulunamadı.", 20, 100);
+    return;
+  }
+  var padL = 44, padR = 44, padT = 16, padB = 28;
+  var plotW = w - padL - padR, plotH = h - padT - padB;
+  var maxM3 = Math.max(10, Math.max.apply(null, data.map(function(d) { return d.m3; })) * 1.15);
+  var maxTl = Math.max(100, Math.max.apply(null, data.map(function(d) { return d.toplamTl; })) * 1.15);
+  var maxUsd = Math.max(10, Math.max.apply(null, data.map(function(d) { return d.toplamUsd; })) * 1.15);
+
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.font = "10px sans-serif";
+  for (var i = 0; i <= 4; i++) {
+    var y = padT + (plotH * i / 4);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillStyle = "#1e3a8a"; ctx.textAlign = "right";
+    ctx.fillText(Math.round(maxTl * (1 - i / 4)) + "₺", padL - 4, y + 3);
+    ctx.fillStyle = "#3b82f6"; ctx.textAlign = "left";
+    ctx.fillText(Math.round(maxM3 * (1 - i / 4)) + "m³", w - padR + 4, y + 3);
+  }
+
+  var stepX = data.length > 1 ? plotW / (data.length - 1) : plotW / 2;
+  var barW = Math.min(18, Math.max(4, (plotW / Math.max(1, data.length)) * 0.55));
+
+  data.forEach(function(d, idx) {
+    var x = data.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    var barH = (d.m3 / maxM3) * plotH;
+    ctx.fillStyle = "rgba(59, 130, 246, 0.22)";
+    ctx.fillRect(x - barW / 2, padT + plotH - barH, barW, barH);
+  });
+
+  ctx.strokeStyle = "#1e3a8a"; ctx.lineWidth = 1.6; ctx.beginPath();
+  data.forEach(function(d, idx) {
+    var x = data.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    var y = padT + plotH - (d.toplamTl / maxTl) * plotH;
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.strokeStyle = "#15803d"; ctx.lineWidth = 1.6; ctx.beginPath();
+  data.forEach(function(d, idx) {
+    var x = data.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    var y = padT + plotH - (d.toplamUsd / maxUsd) * plotH;
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  var labelEvery = Math.ceil(data.length / 8);
+  data.forEach(function(d, idx) {
+    var x = data.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    var yTl = padT + plotH - (d.toplamTl / maxTl) * plotH;
+    var yUsd = padT + plotH - (d.toplamUsd / maxUsd) * plotH;
+    ctx.fillStyle = "#1e3a8a"; ctx.beginPath(); ctx.arc(x, yTl, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#15803d"; ctx.beginPath(); ctx.arc(x, yUsd, 2.5, 0, Math.PI * 2); ctx.fill();
+    _chartPointsMain.push({ x: x, d: d });
+    if (idx % labelEvery === 0 || idx === data.length - 1) {
+      ctx.fillStyle = "#64748b"; ctx.textAlign = "center"; ctx.font = "9.5px sans-serif";
+      ctx.fillText(d.donemAyNo + "/" + d.yil.slice(2), x, h - 8);
+    }
+  });
+}
+
+function drawRateChart(data) {
+  var cObj = setupCanvas("chartRate");
+  if (!cObj) return;
+  var ctx = cObj.ctx, w = cObj.w, h = cObj.h;
+  _chartPointsRate = [];
+  if (data.length === 0) return;
+  var padL = 44, padR = 44, padT = 16, padB = 28;
+  var plotW = w - padL - padR, plotH = h - padT - padB;
+  var maxKur = Math.max(10, Math.max.apply(null, data.map(function(d) { return d.dolarKuru; })) * 1.12);
+  var maxBirim = Math.max(0.2, Math.max.apply(null, data.map(function(d) { return d.birimUsd; })) * 1.15);
+
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.font = "10px sans-serif";
+  for (var i = 0; i <= 4; i++) {
+    var y = padT + (plotH * i / 4);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillStyle = "#ea580c"; ctx.textAlign = "right";
+    ctx.fillText((maxKur * (1 - i / 4)).toFixed(1) + "₺", padL - 4, y + 3);
+    ctx.fillStyle = "#dc2626"; ctx.textAlign = "left";
+    ctx.fillText("$" + (maxBirim * (1 - i / 4)).toFixed(2), w - padR + 4, y + 3);
+  }
+
+  var stepX = data.length > 1 ? plotW / (data.length - 1) : plotW / 2;
+  ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.beginPath();
+  data.forEach(function(d, idx) {
+    var x = data.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    var y = padT + plotH - (d.dolarKuru / maxKur) * plotH;
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.6; ctx.beginPath();
+  data.forEach(function(d, idx) {
+    var x = data.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    var y = padT + plotH - (d.birimUsd / maxBirim) * plotH;
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  var labelEvery = Math.ceil(data.length / 8);
+  data.forEach(function(d, idx) {
+    var x = data.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    var yK = padT + plotH - (d.dolarKuru / maxKur) * plotH;
+    var yB = padT + plotH - (d.birimUsd / maxBirim) * plotH;
+    ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.arc(x, yK, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(x, yB, 2.5, 0, Math.PI * 2); ctx.fill();
+    _chartPointsRate.push({ x: x, d: d });
+    if (idx % labelEvery === 0 || idx === data.length - 1) {
+      ctx.fillStyle = "#64748b"; ctx.textAlign = "center"; ctx.font = "9.5px sans-serif";
+      ctx.fillText(d.donemAyNo + "/" + d.yil.slice(2), x, h - 8);
+    }
+  });
+}
+
+function attachChartHover() {
+  ["chartMain", "chartRate"].forEach(function(cid) {
+    var el = document.getElementById(cid);
+    if (!el) return;
+    el.addEventListener("mousemove", function(e) {
+      var pts = cid === "chartMain" ? _chartPointsMain : _chartPointsRate;
+      if (!pts || pts.length === 0) return;
+      var rect = el.getBoundingClientRect();
+      var mx = e.clientX - rect.left;
+      var nearest = pts[0], minDist = Math.abs(mx - pts[0].x);
+      for (var i = 1; i < pts.length; i++) {
+        var dist = Math.abs(mx - pts[i].x);
+        if (dist < minDist) { minDist = dist; nearest = pts[i]; }
+      }
+      var d = nearest.d;
+      var info = document.getElementById("chartHoverInfo");
+      if (info && d) {
+        info.innerHTML = "📅 <strong>" + d.donemAd + " " + d.yil + "</strong> (" + d.ilkTarih.split("-").reverse().join(".") + " - " + d.sonTarih.split("-").reverse().join(".") + ") &nbsp;|&nbsp; 🔥 Tüketim: <strong>" + formatTR(d.m3, 0) + " m³</strong> &nbsp;|&nbsp; 💵 TL: <strong>" + formatTR(d.toplamTl, 2) + " TL</strong> &nbsp;|&nbsp; 💲 USD: <strong>$" + formatTR(d.toplamUsd, 2) + "</strong> &nbsp;|&nbsp; 📈 Kur: <strong>" + formatTR(d.dolarKuru, 2) + "</strong> &nbsp;|&nbsp; ⚖️ Birim: <strong>$" + formatTR(d.birimUsd, 3) + "/m³</strong>";
+      }
+    });
+  });
+}
+
+function tabloyuCiz() {
+  var fy = document.getElementById("filtreYil").value;
+  var fa = document.getElementById("filtreAy").value;
+  var fd = document.getElementById("filtreDurum").value;
+  var far = document.getElementById("filtreArama").value.toLowerCase();
+
+  var yl = Array.from(new Set(kayitlar.map(function(k) { return k.yil; }))).sort().reverse();
+  var ys = document.getElementById("filtreYil");
+  var sc = ys.value;
+  ys.innerHTML = '<option value="">Tüm Yıllar</option>' + yl.map(function(y) { return '<option value="' + y + '">' + y + '</option>'; }).join("");
+  ys.value = sc;
+
+  var fl = kayitlar.filter(function(k) {
+    if (fy && k.yil !== fy) return false;
+    if (fa && k.donemAyNo !== fa) return false;
+    if (fd && k.durumKod !== fd) return false;
+    if (far && (k.not || "").toLowerCase().indexOf(far) === -1) return false;
+    return true;
+  });
+
+  document.getElementById("arsivSayac").textContent = fl.length + " / " + kayitlar.length + " Kayıt Gösteriliyor";
+
+  var tg = 0, tm = 0, ts = 0, tk = 0, t1 = 0, t2 = 0, tt = 0, tu = 0;
+  var tb = document.getElementById("arsivBody");
+  tb.innerHTML = fl.map(function(k) {
+    tg += k.gun; tm += k.m3; ts += k.sm3; tk += k.kwh; t1 += k.k1Kwh; t2 += k.k2Kwh; tt += k.toplamTl; tu += k.toplamUsd;
+    var b = '<span class="badge b-k1">KADEME-1</span>';
+    if (k.durumKod === "MIX") b = '<span class="badge b-mix">KARIŞIK</span>';
+    if (k.durumKod === "K2") b = '<span class="badge b-k2">KADEME-2</span>';
+    return '<tr><td>' + k.yil + '</td><td><strong>' + k.donemAd + '</strong></td><td>' + k.ilkTarih.split("-").reverse().join(".") + '</td><td>' + k.sonTarih.split("-").reverse().join(".") + '</td><td>' + k.gun + '</td><td><strong>' + formatTR(k.m3, 0) + '</strong></td><td>' + formatTR(k.sm3) + '</td><td>' + formatTR(k.kwh, 1) + '</td><td>' + formatTR(k.k1Kwh, 1) + '</td><td>' + formatTR(k.k2Kwh, 1) + '</td><td>' + b + '</td><td><strong>' + formatTR(k.toplamTl) + ' TL' + (k.kilitli ? ' 🔒' : '') + '</strong></td><td>' + formatTR(k.dolarKuru, 4) + '</td><td><strong>$' + formatTR(k.toplamUsd) + '</strong></td><td>$' + formatTR(k.birimUsd, 3) + '</td><td><span style="margin-right:6px;">' + (k.not || "-") + '</span><button style="padding:2px 6px;background:#eff6ff;border-color:#93c5fd;" onclick="kayitIncele(' + k.id + ')" title="Salt Okunur İncele">👁️</button> <button style="padding:2px 6px;" onclick="kayitDuzenle(' + k.id + ')" title="Düzenle">✏️</button> <button class="btn-danger" style="padding:2px 6px;" onclick="kayitSil(' + k.id + ')" title="Sil">🗑️</button></td></tr>';
+  }).join("");
+
+  document.getElementById("sumGun").textContent = fl.length + " Fatura / " + tg + " Gün";
+  document.getElementById("sumHacim").textContent = formatTR(tm, 0) + " m³ / " + formatTR(ts) + " Sm³";
+  document.getElementById("sumKwh").textContent = formatTR(tk, 1) + " kWh";
+  document.getElementById("sumKademe").textContent = formatTR(t1, 0) + " / " + formatTR(t2, 0) + " kWh";
+  document.getElementById("sumTl").textContent = formatTR(tt) + " TL";
+  document.getElementById("sumUsd").textContent = "$" + formatTR(tu);
+  document.getElementById("sumBirim").textContent = tm > 0 ? "$" + formatTR(tu / tm, 3) + " / " + formatTR(tt / tm) + " TL" : "$0.00 / 0,00 TL";
+
+  grafikleriCiz(fl);
+}
+
+function filtreSifirla() {
+  document.getElementById("filtreYil").value = "";
+  document.getElementById("filtreAy").value = "";
+  document.getElementById("filtreDurum").value = "";
+  document.getElementById("filtreArama").value = "";
+  tabloyuCiz();
+}
+
+
+function exportEmbeddedHTML() {
+  var docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  var markerStart = "/*EMBED_DATA_START*/";
+  var markerEnd = "/*EMBED_DATA_END*/";
+  var payload = markerStart + "\nwindow.__EMBEDDED_DATA__ = " + JSON.stringify({ parametreler: parametreler, kayitlar: kayitlar }) + ";\n" + markerEnd;
+
+  if (docHtml.indexOf(markerStart) !== -1) {
+    var re = new RegExp("/\\*EMBED_DATA_START\\*/[\\s\\S]*?/\\*EMBED_DATA_END\\*/");
+    docHtml = docHtml.replace(re, payload);
+  } else {
+    docHtml = docHtml.replace("var VARSAYILAN_PARAMETRELER", payload + "\nvar VARSAYILAN_PARAMETRELER");
+  }
+
+  var b = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(b);
+  a.download = "izmirgaz_cep_verili.html";
+  a.click();
+  showToast("📱 Veriler içine gömülü 'izmirgaz_cep_verili.html' oluşturuldu! Bulut klasörüne atıp iPhone'dan açabilirsiniz.");
+}
+
+function exportManualJSON() {
+  var b = new Blob([JSON.stringify({ parametreler: parametreler, kayitlar: kayitlar }, null, 2)], { type: "application/json" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = "dogalgaz_yedek_" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+}
+
+function importJSON(e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      var p = JSON.parse(ev.target.result);
+      if (p.kayitlar) kayitlar = p.kayitlar;
+      if (p.parametreler && p.parametreler[1]) parametreler = p.parametreler;
+      localStorage.setItem("izmirgaz_kayitlar_public_v1", JSON.stringify(kayitlar));
+      localStorage.setItem("izmirgaz_param_public_v1", JSON.stringify(parametreler));
+      tarifeTablosuCiz(); tabloyuCiz(); hesapla();
+      showToast("📂 Yedek dosyası yüklendi (" + kayitlar.length + " kayıt).");
+    } catch (er) { alert("Geçersiz JSON dosyası."); }
+  };
+  r.readAsText(f);
+}
+
+function exportCSV() {
+  var c = "\uFEFFYil;Donem;IlkOkuma;SonOkuma;Gun;Sayac_m3;Duz_Sm3;Enerji_kWh;Kad1_kWh;Kad2_kWh;Toplam_TL;Kur;Toplam_USD;Not\n";
+  kayitlar.forEach(function(k) {
+    var n = (k.not || "").replace(/"/g, '""');
+    c += k.yil + ";" + k.donemAd + ";" + k.ilkTarih + ";" + k.sonTarih + ";" + k.gun + ";" + k.m3 + ";" + k.sm3.toFixed(2) + ";" + k.kwh.toFixed(1) + ";" + k.k1Kwh.toFixed(1) + ";" + k.k2Kwh.toFixed(1) + ";" + k.toplamTl.toFixed(2) + ";" + k.dolarKuru + ";" + k.toplamUsd.toFixed(2) + ';"' + n + '"\n';
+  });
+  var b = new Blob([c], { type: "text/csv;charset=utf-8;" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = "dogalgaz_arsiv_" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+}
+
+function showToast(m) {
+  var t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = m; t.style.display = "block";
+  clearTimeout(window._tt);
+  window._tt = setTimeout(function() { t.style.display = "none"; }, 3500);
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+  ["ilkTarih", "sonTarih", "hedefKesimTarihi", "ilkEndeks", "sonEndeks", "katsayi", "isilDeger", "dolarKuru", "gercekFaturaTl", "hedefKotaManuelM3"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", hesapla);
+      el.addEventListener("change", hesapla);
+      el.addEventListener("keyup", hesapla);
+    }
+  });
+
+  var km3Input = document.getElementById("kullanilanM3Input");
+  if (km3Input) {
+    km3Input.addEventListener("input", function() {
+      var ie = sayiOku("ilkEndeks", 0);
+      var k = sayiOku("kullanilanM3Input", 0);
+      document.getElementById("sonEndeks").value = ie + k;
+      hesapla();
+    });
+  }
+
+  var savedH = localStorage.getItem("izmirgaz_archive_height");
+  var wrap = document.getElementById("archiveTableWrap");
+  if (savedH && wrap) wrap.style.height = savedH + "px";
+
+  if (kayitlar.length > 0) {
+    document.getElementById("ilkTarih").value = kayitlar[0].sonTarih;
+    document.getElementById("ilkEndeks").value = kayitlar[0].sonEndeks;
+  } else {
+    document.getElementById("ilkTarih").value = "2026-12-11";
+    document.getElementById("ilkEndeks").value = "1000";
+  }
+  bugunuYaz();
+  document.getElementById("hedefKesimTarihi").value = "2027-01-11";
+  document.getElementById("hedefKotaManuelM3").value = "196";
+
+  
+  if ((!kayitlar || kayitlar.length === 0) && window.__IZMIRGAZ_EMBEDDED__ && window.__IZMIRGAZ_EMBEDDED__.kayitlar) {
+    kayitlar = window.__IZMIRGAZ_EMBEDDED__.kayitlar;
+    if (window.__IZMIRGAZ_EMBEDDED__.parametreler) parametreler = window.__IZMIRGAZ_EMBEDDED__.parametreler;
+  }
+  initColumnResizers();
+  tarifeTablosuCiz();
+  tabloyuCiz();
+  hesapla();
+  loadSavedFolders();
+  attachChartHover();
+  window.addEventListener("resize", function() { grafikleriCiz(window._sonFiltreli || []); });
+});
+</script>
+</body>
+</html>
